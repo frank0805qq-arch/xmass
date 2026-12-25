@@ -53,9 +53,19 @@ $("send").onclick = async () => {
   $("send").disabled = true; say("傳送中…");
   try {
     await fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", body:new URLSearchParams({email, i:PICK})});
-    say("已送出申請，請查看信箱（含垃圾郵件匣）");
-  } catch (e) { say("傳送失敗，請稍後再試"); }
-  $("send").disabled = false;
+  } catch (e) {
+    $("send").disabled = false;
+    return say("傳送失敗，請稍後再試");
+  }
+  let left = 10;
+  const tick = () => say(`已送出申請，若沒收到請在 ${left} 秒後重試`);
+  tick();
+  const timer = setInterval(() => {
+    if (--left > 0) return tick();
+    clearInterval(timer);
+    $("send").disabled = false;
+    say("若沒收到，現在可以再按一次「寄送賀卡」");
+  }, 1000);
 };
 
 const cv = $("c"), g = cv.getContext("2d"), R = Math.random;
