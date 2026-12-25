@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Merry Christmas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f1a;color:#f7f1e3;font-family:system-ui,"PingFang TC",sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+h1{margin:0;font:italic 700 clamp(36px,11vw,64px) Georgia,serif;color:#ffd76a;text-shadow:0 0 18px #ffb30088}
+button{font:600 18px inherit;border:0;border-radius:99px;padding:14px 36px;background:#c62828;color:#fff;box-shadow:0 0 20px #ff525288}
+section{width:100%;max-width:420px;background:#111827ee;border:1px solid #ffd76a88;border-radius:20px;padding:22px;line-height:1.9}
+input{width:100%;font-size:16px;padding:12px;margin:6px 0 12px;border-radius:12px;border:0;text-align:center}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<h1>Merry Christmas</h1>
+<button id="open">聖誕鈕</button>
+<section id="card" hidden>
+<p id="msg"></p>
+<label for="mail">請輸入您的 EMAIL，寄送聖誕賀卡給您<br>還有神秘小禮</label>
+<input id="mail" type="email" placeholder="name@example.com" autocomplete="email">
+<button id="send">寄送賀卡</button>
+<p id="status" role="status"></p>
+</section>
+</main>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzbGoVJ7TVbd17CvFYKZyQs6NPzDJ923vG5y25gC46pKVtEpmoIxyFG_swKGss0lh8E/exec";  // 貼上 Google Apps Script 網址
+const PICK = 2;         // 祝福語：0、1、2、3
+const WISHES = [
+ "願聖誕的燈火照亮你的每一天，平安喜樂常伴左右。聖誕快樂！",
+ "謝謝你出現在我的生命裡。願這個聖誕節，你被愛與溫暖緊緊包圍。",
+ "聖誕老公公說你今年表現很好，所以把好運、財運和好心情通通打包送給你！",
+ "雪花帶走煩惱，鐘聲帶來希望。願你的新一年閃閃發亮。"
+];
+const $ = id => document.getElementById(id);
+$("msg").textContent = WISHES[PICK];
+$("open").onclick = () => { $("open").hidden = true; $("card").hidden = false; };
+$("send").onclick = async () => {
+  const email = $("mail").value.trim(), say = t => $("status").textContent = t;
+  if (!email || !$("mail").checkValidity()) return say("請輸入正確的 EMAIL");
+  if (!SCRIPT_URL) return say("寄信功能尚未設定，目前不會寄出");
+  $("send").disabled = true; say("傳送中…");
+  try {
+    await fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", body:new URLSearchParams({email, i:PICK})});
+    say("已送出申請，請查看信箱（含垃圾郵件匣）");
+  } catch (e) { say("傳送失敗，請稍後再試"); }
+  $("send").disabled = false;
+};
+
+const cv = $("c"), g = cv.getContext("2d"), R = Math.random;
+const dots = [];
+for (let i = 0; i < 2600; i++) {
+  const h = R(), tier = 1 - (h * 7 % 1) * .35;
+  const deco = R() < .07;
+  dots.push({h, r:(1-h)*tier*(deco ? 1 : .35 + .65*Math.sqrt(R())), a:R()*6.283, deco,
+    c: deco ? ["#ff4d4d","#ffd76a","#6ab8ff","#fff"][i%4] : `hsl(${130+R()*25} 55% ${20+R()*28}%)`});
+}
+const snow = Array.from({length:140}, () => [R(), R(), R()*2+.5]);
+let W, H, t0;
+function size(){ const d = devicePixelRatio||1; W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; g.setTransform(d,0,0,d,0,0); }
+addEventListener("resize", size); size();
+function draw(t){
+  t0 ??= t; const s = (t - t0)/1000, grow = Math.min(1, s/4);
+  g.clearRect(0,0,W,H);
+  const th = Math.min(H*.52, W*1.15), base = H*.76, w = th*.36;
+  for (const p of dots) {
+    if (p.h > grow) continue;
+    const a = p.a + s*.5, z = Math.sin(a);
+    g.globalAlpha = .65 + .35*z; g.fillStyle = p.c;
+    const q = p.deco ? 4 + Math.sin(s*3 + p.a*5) : 2.5;
+    g.fillRect(W/2 + Math.cos(a)*p.r*w, base - p.h*th + z*p.r*w*.18, q, q);
+  }
+  g.globalAlpha = 1;
+  if (grow === 1) { g.font = "34px serif"; g.textAlign = "center"; g.fillStyle = "#ffe27a"; g.fillText("★", W/2, base - th); }
+  g.fillStyle = "#fff9";
+  for (const [x,y,r] of snow) g.fillRect((x*W + Math.sin(s + y*9)*12), (y*H + s*r*18) % H, r, r);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
