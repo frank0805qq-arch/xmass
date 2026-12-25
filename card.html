@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聖誕賀卡</title>
+<style>
+body{margin:0;background:#080b16;color:#f7f1e3;font-family:system-ui,"PingFang TC",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+div{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);text-align:center;padding:0 24px;text-shadow:0 0 8px #000,0 0 8px #000}
+h1{margin:0 0 8px;font:italic 700 34px Georgia,serif;color:#ffd76a}
+p{margin:0 auto;max-width:420px;line-height:1.8}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div><h1>Merry Christmas</h1><p id="msg"></p></div>
+<script>
+const PICK = 0; // 祝福語：0 是 3＋4 合併版
+const WISHES = [
+ "今年的雪橇超載了，裝滿健康、好運和笑容要送給你，請記得簽收！願你收下之後，所有等待都有回音，所有努力都開花。聖誕快樂，新年更好！",
+ "鈴聲響起，星光灑落。願今晚的每一份驚喜，都剛好落在你手心。",
+ "願你的冬天有熱可可、有人陪、有好夢。聖誕快樂！",
+ "雪橇已超載：滿滿的健康、好運和笑容，請簽收！",
+ "願所有等待都有回音，所有努力都開花。聖誕快樂，新年更好。"
+];
+document.getElementById("msg").textContent = WISHES[PICK];
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const low = document.createElement("canvas"), x = low.getContext("2d", {willReadFrequently:true});
+const R = Math.random, N = 140, K = N/100;
+let W, H, V;
+function size(){ const d = devicePixelRatio||1; W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; g.setTransform(d,0,0,d,0,0);
+  V = 100*H/W; low.width = N; low.height = Math.ceil(V*K); }
+addEventListener("resize", size); size();
+const oval = (c,a,b,rx,ry=rx) => { x.fillStyle = c; x.beginPath(); x.ellipse(a,b,rx,ry,0,0,7); x.fill(); };
+const poly = (c,...p) => { x.fillStyle = c; x.beginPath(); x.moveTo(p[0],p[1]); for (let i=2;i<p.length;i+=2) x.lineTo(p[i],p[i+1]); x.fill(); };
+const line = (c,w,...p) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = "round"; x.beginPath(); x.moveTo(p[0],p[1]); for (let i=2;i<p.length;i+=2) x.lineTo(p[i],p[i+1]); x.stroke(); };
+function deer(a,b,s){
+  oval("#b8763c",a,b,9,5); oval("#e8c49a",a+1,b+3,6,2);
+  for (const [o,d] of [[-6,-1],[-3,1],[4,-1],[7,1]]) line("#9a5f2e",1.6, a+o,b+3, a+o+d*3+Math.sin(s*6+o)*2,b+11);
+  line("#b8763c",4, a+6,b-1, a+11,b-9); oval("#c8854a",a+13,b-10,4.5,3); oval("#ff3b30",a+17,b-9,1.4);
+  oval("#222",a+13,b-11,.7);
+  line("#f3dfb0",1, a+11,b-12, a+9,b-19, a+6,b-21); line("#f3dfb0",1, a+9,b-18, a+13,b-21);
+  line("#e53935",1.5, a+7,b-6, a+10,b-2);
+}
+function santa(s){
+  poly("#d32f2f",-25,-2, -18,9, 6,9, 13,-5, 7,-3, 4,1, -16,1, -20,-7);
+  line("#ffd54f",1.4, -25,-2, -20,-7, -16,1, 4,1, 7,-3, 13,-5);
+  line("#ffe135",1.6, -23,15, 8,15, 14,12, 14,8); line("#ffe135",1.2,-15,9,-16,15); line("#ffe135",1.2,2,9,3,15);
+  oval("#8d5a2b",-17,-9,6,7);                       // 禮物袋
+  oval("#e53935",-5,-6,7,8); line("#fff",1.5,-5,-13,-5,1);
+  oval("#ffcc9c",-4,-17,4); oval("#fff",-3,-12,5,4); oval("#222",-2.5,-18,.7);
+  poly("#e53935",-9,-19, 1,-20, -8,-29, -13,-23); oval("#fff",-4,-20,5.5,1.5); oval("#fff",-13,-23,2);
+  const a = -1.25 + Math.sin(s*7)*.45, hx = -9 + Math.cos(a+3.6)*9, hy = -8 + Math.sin(a)*12;
+  line("#e53935",3.5, -9,-8, hx,hy); oval("#fff",hx,hy,2.4);   // 揮手
+  line("#e53935",3, -2,-7, 6,-5); oval("#3b7d3a",7,-5,1.8);
+}
+const snow = Array.from({length:150}, () => [R(), R(), R()]);
+let gifts = [], sparks = [], nextG = 2, nextF = 1, last = 0, t0;
+function frame(t){
+  requestAnimationFrame(frame);
+  if (t - last < 33) return;
+  t0 ??= t; const s = (t-t0)/1000, dt = Math.min(.1,(t-last)/1000); last = t;
+  x.setTransform(K,0,0,K,0,0); x.clearRect(0,0,100,V);
+  oval("#f4f1e4",82,14,9); oval("#d9d6c8",79,12,2); oval("#d9d6c8",85,17,2.5);
+  for (const [a,b,r] of snow) { x.fillStyle = "#dfe8ff"; x.fillRect((a*100+Math.sin(s+b*9)*2+100)%100, (b*V+s*(4+r*9))%V, .8, .8); }
+  const sy = V*.40, fly = Math.max(0, 1-s/2.5)**3, ox = 47 - fly*110, oy = sy + Math.sin(s*2)*2 + fly*20;
+  if (s > nextF) { nextF = s + 1.1 + R(); const cx = 10+R()*80, cy = V*(.08+R()*.4), h = R()*360;
+    for (let i=0;i<44;i++){ const a = i/44*6.283, v = 8+R()*14; sparks.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.6,c:`hsl(${h+R()*40} 100% 65%)`}); } }
+  sparks = sparks.filter(p => (p.l -= dt) > 0);
+  for (const p of sparks) { p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 8*dt; x.globalAlpha = Math.min(1,p.l); x.fillStyle = p.c; x.fillRect(p.x,p.y,1.1,1.1); }
+  x.globalAlpha = 1;
+  if (s > nextG) { nextG = s + .8; gifts.push({x:ox-18,y:oy-8,vx:-6-R()*10,vy:-12,a:0,c:["#43a047","#1e88e5","#e53935","#8e24aa"][gifts.length%4]}); }
+  gifts = gifts.filter(p => p.y < V);
+  for (const p of gifts) { p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 18*dt; p.a += dt*3;
+    x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-3,-3,6,6); x.fillStyle = "#ffe135"; x.fillRect(-.7,-3,1.4,6); x.fillRect(-3,-.7,6,1.4); x.restore(); }
+  x.save(); x.translate(ox,oy);
+  line("#e53935",.9, 6,-5, 22,-7, 34,-13);
+  deer(25, -6 + Math.sin(s*5)*1.2, s); deer(38, -13 + Math.sin(s*5+1.5)*1.2, s+.3);
+  santa(s); x.restore();
+  poly("#4a5270",0,V*.77, 14,V*.70, 27,V*.76, 45,V*.68, 62,V*.77, 80,V*.71, 100,V*.76, 100,V, 0,V);
+  poly("#252b44",0,V*.81, 22,V*.75, 40,V*.82, 68,V*.76, 100,V*.83, 100,V, 0,V);
+  const d = x.getImageData(0,0,low.width,low.height).data, c = W/N;
+  g.clearRect(0,0,W,H);
+  for (let i=0;i<d.length;i+=4) { if (d[i+3] < 60) continue; const n = i/4;
+    g.fillStyle = `rgba(${d[i]},${d[i+1]},${d[i+2]},${d[i+3]/255})`;
+    g.fillRect(n%N*c, (n/N|0)*c, c*.85, c*.7); }
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
